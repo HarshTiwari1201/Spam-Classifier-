@@ -1,0 +1,70 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score, classification_report
+
+data = {
+    "text": [
+        "Win a free iPhone now",
+        "Hey are we meeting tomorrow",
+        "Claim your free prize today",
+        "Please review the attached document",
+        "Limited offer click now",
+        "Let's have lunch today",
+        "You have won a lottery",
+        "Can you call me later",
+        "Free entry in a competition",
+        "Project meeting at 10 AM",
+        "Congratulations you won cash prize",
+        "Are you available for the call",
+        "Click here to get free coupons",
+        "Lunch at 1 pm?",
+        "Urgent offer waiting for you"
+    ],
+    "label": [
+        "spam", "ham", "spam", "ham", "spam",
+        "ham", "spam", "ham", "spam", "ham",
+        "spam", "ham", "spam", "ham", "spam"
+    ]
+}
+
+df = pd.DataFrame(data)
+df["label"] = df["label"].map({"ham": 0, "spam": 1})
+
+X = df["text"]
+y = df["label"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42
+)
+
+vectorizer = CountVectorizer()
+X_train_vec = vectorizer.fit_transform(X_train)
+X_test_vec = vectorizer.transform(X_test)
+
+model = MultinomialNB()
+model.fit(X_train_vec, y_train)
+
+y_pred = model.predict(X_test_vec)
+
+accuracy = accuracy_score(y_test, y_pred)
+print("\nModel Accuracy:", round(accuracy * 100, 2), "%\n")
+
+print("Classification Report:")
+print(classification_report(y_test, y_pred))
+
+print("\nTest Your Own Messages (type 'exit' to stop)\n")
+
+while True:
+    msg = input("Enter message: ")
+    if msg.lower() == "exit":
+        break
+
+    msg_vec = vectorizer.transform([msg])
+    result = model.predict(msg_vec)[0]
+
+    if result == 1:
+        print("Result: SPAM\n")
+    else:
+        print("Result: NOT SPAM\n")
